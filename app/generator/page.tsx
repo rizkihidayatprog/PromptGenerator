@@ -10,7 +10,7 @@ import { SKILLS, getSkillById } from '@/lib/skills/registry';
 import { useApp } from '@/components/providers';
 import { addHistoryItem } from '@/lib/storage/history';
 import { isHistoryEnabled } from '@/lib/storage/local';
-import { uid, safeFilename, downloadBlob } from '@/lib/utils';
+import { uid, safeFilename, downloadBlob, readJsonSafe } from '@/lib/utils';
 import type { GeneratorFormData, GenerateResult } from '@/types';
 
 const CATEGORIES = ['Education', 'Technology', 'Business', 'Science', 'History', 'Law', 'Health', 'Finance', 'Storytelling', 'Marketing', 'Others'];
@@ -218,7 +218,7 @@ function GeneratorInner() {
           mood: form.mood,
         }),
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok || !data.ok) throw new Error(data?.error || 'Gagal membuat ide otomatis.');
       setForm((f) => ({
         ...f,
@@ -289,7 +289,7 @@ function GeneratorInner() {
             mood: form.mood,
           }),
         });
-        const ad = await af.json();
+        const ad = await readJsonSafe(af);
         if (!af.ok || !ad.ok) throw new Error(ad?.error || 'Gagal membuat ide otomatis dari judul.');
         formToSend = {
           ...form,
@@ -318,7 +318,7 @@ function GeneratorInner() {
           form: formToSend,
         }),
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok) throw new Error(data?.error || 'Gagal menghasilkan prompt.');
       const r: GenerateResult = {
         prompt: data.prompt || '',

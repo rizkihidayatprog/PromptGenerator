@@ -29,3 +29,17 @@ export function downloadBlob(filename: string, content: string, type: string) {
   a.remove();
   URL.revokeObjectURL(url);
 }
+
+
+export async function readJsonSafe(res: Response) {
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    const snippet = (text || '').slice(0, 120).replace(/\s+/g, ' ').trim();
+    throw new Error(
+      'Server tidak mengembalikan JSON (kemungkinan endpoint API tidak tersedia di hosting ini / masih deploy versi lama). ' +
+      (snippet ? 'Respons: ' + snippet : '')
+    );
+  }
+}

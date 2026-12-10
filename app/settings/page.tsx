@@ -1,6 +1,7 @@
 ﻿'use client';
 
 import { useState } from 'react';
+import { readJsonSafe } from '@/lib/utils';
 import { Eye, EyeOff, CheckCircle2, XCircle, Loader2, Shield, Trash2, Save, RefreshCw } from 'lucide-react';
 import { useApp } from '@/components/providers';
 import type { ProviderId } from '@/types';
@@ -49,7 +50,7 @@ export default function SettingsPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ provider: settings.provider, apiKey: key, baseUrl: settings.baseUrl || undefined }),
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (res.ok && data.ok && Array.isArray(data.models) && data.models.length) {
         const models: string[] = data.models;
         setAvailableModels(models);
@@ -79,7 +80,7 @@ export default function SettingsPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ provider: settings.provider, apiKey: key, baseUrl: settings.baseUrl || undefined }),
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (!res.ok || !data.ok) throw new Error(data?.error || 'Gagal mengambil daftar model.');
       const models: string[] = Array.isArray(data.models) ? data.models : [];
       setAvailableModels(models);
@@ -113,7 +114,7 @@ export default function SettingsPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ provider: settings.provider, apiKey: key, model: settings.model, baseUrl: settings.baseUrl || undefined }),
       });
-      const data = await res.json();
+      const data = await readJsonSafe(res);
       if (res.ok && data.ok) {
         setTestResult({ ok: true, message: data.message || 'Koneksi berhasil.' });
         if (localKey.trim()) { setApiKey(localKey.trim()); setLocalKey(''); }
