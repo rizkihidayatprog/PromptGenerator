@@ -50,6 +50,7 @@ function defaultForm(skillId: string): GeneratorFormData {
     referenceDescription: '',
     customStyle: '',
     mainCharacter: '',
+    characterDna: '',
     objects: [{ id: uid('obj'), name: '' }],
     background: '',
     keyInformation: '',
@@ -415,6 +416,12 @@ function GeneratorInner() {
               <Field label="Tujuan (opsional)">
                 <input className={inputCls} value={form.objective} onChange={(e) => set('objective', e.target.value)} placeholder="Contoh: Bikin audiens paham konsep dasar" />
               </Field>
+
+              <div className="md:col-span-2">
+                <Field label="Character DNA / Main Karakter (opsional)" hint="Isi DNA karakter biar konsisten (nama, usia, wajah/rambut, pakaian, warna khas, sifat, gaya gerak/suara).">
+                  <textarea className={textareaCls + ' min-h-[110px]'} value={form.characterDna} onChange={(e) => set('characterDna', e.target.value)} placeholder="Contoh: Nama Raka, pria 25 th, rambut hitam ikal, hoodie hitam, mata tajam, tenang, percaya diri, gerak tangan ekspresif..." />
+                </Field>
+              </div>
 
               <div className="md:col-span-2 flex flex-wrap items-center gap-3">
                 <button type="button" onClick={() => void autoFillFromTitle()} disabled={autofilling} className="inline-flex items-center gap-2 rounded-lg border border-[#2a4f86] bg-[#16233a] px-3 py-2 text-sm text-[#cfe2ff] hover:bg-[#1b2c48] disabled:opacity-60">

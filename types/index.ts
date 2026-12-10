@@ -59,6 +59,7 @@ export interface GeneratorFormData {
   referenceDescription: string;
   customStyle: string;
   mainCharacter: string;
+  characterDna: string;
   objects: ObjectItem[];
   background: string;
   keyInformation: string;

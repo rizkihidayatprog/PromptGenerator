@@ -53,6 +53,7 @@ ${scenes}
 [Style]
 - Visual style: ${form.visualStyle || skill.visualStyle}
 - Main character: ${form.mainCharacter || '(auto-create a fitting character if needed)'}
+- Character DNA (main character details): ${form.characterDna || '(none / auto-create if needed)'}
 - Objects: ${objects}
 - Background: ${form.background || '(auto-create fitting environment)'}
 - Key information: ${form.keyInformation || '(none)'}
@@ -83,7 +84,7 @@ Write step-by-step Claude Code instructions for the lemo-opuscar style \"${skill
 - Tujuan & Ringkasan Konsep (based on title)
 - Gaya & Referensi (lemo-opuscar style ${skill.id}, link STYLE.md: ${skill.docUrl}${skill.needsImage ? '; WAJIB sebutkan kebutuhan image generator' : ''})
 - Setup & Dependensi (commands/files)
-- Karakter (jika ada/tidak ada; jika ada: usia/jenis kelamin/perawakan, wajah/rambut, pakaian, warna khas, ekspresi, kepribadian, gesture; hindari ambiguitas)
+- Karakter (jika ada/tidak ada; WAJIB pakai Character DNA/Main Character dari input jika diisi. Jelaskan: nama/usia/jenis kelamin/perawakan, wajah/rambut, pakaian, warna khas, ekspresi, kepribadian, gesture; hindari ambiguitas)
 - Lingkungan & Suasana (lokasi, waktu, cuaca/cahaya, interior/eksterior, objek penting, mood atmosfer, detail tekstur/material)
 - Palet Warna & Look (warna utama/aksen, kontras, pencahayaan)
 - Komposisi Kamera & Gerak (shot type, angle, movement, pacing, transition)
