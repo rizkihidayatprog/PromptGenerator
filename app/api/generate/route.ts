@@ -107,33 +107,52 @@ export async function POST(req: NextRequest) {
     return bad(msg, 422);
   }
 
-  // Enforce VO length (<= 1000 chars) with one repair attempt
-  if (result.voiceover.length > 1000) {
+  // Enforce VO length (target 990-1000 chars)
+  const clampVo = (txt: string) => {
+    let t = (txt || '').trim();
+    if (t.length > 1000) {
+      const cut = t.slice(0, 1000);
+      const lastSpace = cut.lastIndexOf(' ');
+      t = (lastSpace > 700 ? cut.slice(0, lastSpace) : cut).trim();
+    }
+    return t;
+  };
+
+  if (result.voiceover.length > 1000 || result.voiceover.length < 990) {
     try {
-      const shorten = await callProvider({
+      const fix = await callProvider({
         provider: body.provider,
         apiKey: body.apiKey,
         model: body.model,
         baseUrl: body.baseUrl || undefined,
-        system: 'You shorten voice-over scripts. Return ONLY valid JSON: {"voiceover":"..."} . Keep meaning, tone, and natural flow. Keep total voiceover <= 1000 characters including spaces and tags. Use only allowed tags if present: [slowly], [fast], [whispering], [shouting], [surprised], [excited], [sad], [angry], [nervous], [curious], [laughing], [deep voice], [softly], [pause], [sighs].',
-        user: `Shorten this voiceover to <= 1000 characters total. Do not make it stiff.\n\nTITLE: ${form.title}\n\nVOICEOVER:\n${result.voiceover}`,
+        system: 'You adjust voice-over scripts. Return ONLY valid JSON: {"voiceover":"..."} . Keep meaning, tone, and natural flow. Total voiceover MUST be 990-1000 characters including spaces and tags. Never below 990, never above 1000. Use only allowed tags if present: [slowly], [fast], [whispering], [shouting], [surprised], [excited], [sad], [angry], [nervous], [curious], [laughing], [deep voice], [softly], [pause], [sighs]. No other bracket tags.',
+        user: `Adjust this voiceover to be 990-1000 characters total (ideal 1000, minimum 990). Keep it natural, not stiff.\n\nTITLE: ${form.title}\nCURRENT LENGTH: ${result.voiceover.length}\n\nVOICEOVER:\n${result.voiceover}`,
         jsonMode: true,
         temperature: 0.4,
-        maxTokens: 700,
+        maxTokens: 900,
         timeoutMs: 60000,
       });
-      const shortParsed = extractJsonObject(shorten) as Record<string, unknown>;
-      const shortened = typeof shortParsed.voiceover === 'string' ? shortParsed.voiceover.trim() : '';
-      if (shortened) result.voiceover = shortened;
+      const fixParsed = extractJsonObject(fix) as Record<string, unknown>;
+      const fixed = typeof fixParsed.voiceover === 'string' ? fixParsed.voiceover.trim() : '';
+      if (fixed) result.voiceover = fixed;
     } catch {
-      // fallback hard trim at safe boundary
-    }
-    if (result.voiceover.length > 1000) {
-      const cut = result.voiceover.slice(0, 997);
-      const lastSpace = cut.lastIndexOf(' ');
-      result.voiceover = (lastSpace > 700 ? cut.slice(0, lastSpace) : cut).trim() + '...';
+      // fallback below
     }
   }
+  const padSentence = ' [softly] Hadirkan detail kecil yang terasa nyata, agar pesannya hangat, dekat, dan mudah diingat.';
+  for (let i = 0; i < 4; i++) {
+    if (result.voiceover.length > 1000) result.voiceover = clampVo(result.voiceover);
+    if (result.voiceover.length >= 990) break;
+    let t = result.voiceover.trim();
+    while (t.length < 990) {
+      const rem = 1000 - t.length;
+      if (rem >= padSentence.length) t = (t + padSentence).trim();
+      else { t = (t + ' Hangat dan bermakna.').trim(); break; }
+      if (t.length >= 1000) break;
+    }
+    result.voiceover = t.length > 1000 ? clampVo(t) : t.trim();
+  }
+  if (result.voiceover.length > 1000) result.voiceover = clampVo(result.voiceover);
 
   return NextResponse.json({
     prompt: '',

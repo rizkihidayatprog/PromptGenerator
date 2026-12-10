@@ -12,7 +12,7 @@ Rules:
 Return exactly this JSON object:
 {
   \"instructions\": \"string (detailed Claude Code instructions for the selected lemo-opuscar style; include scene/shot plan and explicit visual details)\",
-  \"voiceover\": \"string (natural ElevenLabs voice-over script, ready to paste, MAX 1000 characters total)\"
+  \"voiceover\": \"string (natural ElevenLabs voice-over script, ready to paste, MUST be 990-1000 characters total)\"
 }`;
 
 export function buildUserPrompt(skill: SkillConfig, form: GeneratorFormData): string {
@@ -95,7 +95,7 @@ Write step-by-step Claude Code instructions for the lemo-opuscar style \"${skill
 
 2) \"voiceover\"
 Natural, human-sounding ElevenLabs voice-over script (ready to paste) in ${form.language || 'Indonesian'}.
-- MUST be <= 1000 characters total (count all characters including spaces, line breaks, and tags). Aim for 850-1000 characters, not less than 700 if possible.
+- MUST be 990-1000 characters total (count all characters including spaces, line breaks, and tags). Ideal 1000. If shorter, expand naturally; if longer, compress naturally.
 - Not stiff, not monotonous. Conversational, warm, vivid, clear.
 - Use varied rhythm (short + medium sentences), natural pauses, and emotional nuance.
 - Match the title/story mood. Engaging first line; strong but soft closing.

@@ -120,7 +120,7 @@ function GeneratorInner() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<GenerateResult | null>(null);
-  const [tab, setTab] = useState<'voiceover' | 'instructions'>('voiceover');
+  const [tab, setTab] = useState<'all' | 'voiceover' | 'instructions'>('all');
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [autofilling, setAutofilling] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -551,20 +551,21 @@ function GeneratorInner() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <h2 className="font-semibold text-white">Hasil Generate</h2>
-                <p className="mt-1 text-sm text-muted">Output: Voice Over (ElevenLabs) dan Claude Code Instructions.</p>
+                <p className="mt-1 text-sm text-muted">Output: Claude Code Instructions + Teks VO (bisa dipisah atau 1 paste gabungan).</p>
               </div>
               {result && <button onClick={exportAllMd} className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-[#141b29] px-3 py-2 text-xs text-[#dbe5f5] hover:bg-[#1a2335] sm:w-auto"><Download size={14} /> Export .md</button>}
             </div>
 
             <div className="mt-4 flex flex-col gap-1 rounded-lg border border-border bg-[#0f1624] p-1 sm:flex-row">
               {([
-                { id: 'voiceover', label: 'Voice Over (ElevenLabs)', icon: FileText },
+                { id: 'all', label: 'Gabungan (1 Paste)', icon: Sparkles },
                 { id: 'instructions', label: 'Claude Code Instructions', icon: Terminal },
+                { id: 'voiceover', label: 'Voice Over (ElevenLabs)', icon: FileText },
               ] as const).map((t) => {
                 const Icon = t.icon;
                 return (
                   <button key={t.id} onClick={() => setTab(t.id)} className={`inline-flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-2.5 text-xs sm:text-sm ${tab === t.id ? 'bg-[#1a2942] text-white' : 'text-[#aab4c5] hover:text-white'}`}>
-                    <Icon size={15} /> <span className="sm:hidden">{t.id === 'voiceover' ? 'Voice Over' : 'Claude Code'}</span><span className="hidden sm:inline">{t.label}</span>
+                    <Icon size={15} /> <span className="sm:hidden">{t.id === 'all' ? 'Gabungan' : t.id === 'voiceover' ? 'Voice Over' : 'Claude Code'}</span><span className="hidden sm:inline">{t.label}</span>
                   </button>
                 );
               })}
@@ -588,13 +589,13 @@ function GeneratorInner() {
 
             {result && !loading && (
               <div className="mt-4">
-                {tab === 'voiceover' && (
+                {tab === 'all' && (
                   <div>
                     <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="text-xs text-muted">Script voice over natural untuk ElevenLabs (siap paste, maksimal 1000 karakter). Boleh ada tag ekspresi seperti [softly] [pause] [excited]. {result.voiceover ? <span className="text-[#9fd0ff]">({result.voiceover.length}/1000 karakter)</span> : null}</div>
-                      <button onClick={() => copyText(result.voiceover, 'Voice over')} className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-border bg-[#141b29] px-2.5 py-2 text-xs text-[#dbe5f5] hover:bg-[#1a2335] sm:w-auto"><Copy size={13} /> Copy</button>
+                      <div className="text-xs text-muted">Versi siap paste 1 kali: instruksi Claude + teks VO. (VO lokal tetap dipakai; teks VO ini untuk dibaca/sinkronisasi.)</div>
+                      <button onClick={() => copyText(`# Claude Code Instructions\n\n${result.instructions}\n\n---\n\n# Voice Over Text (untuk dibaca/sinkronisasi)\n> Catatan: Voice over sudah ada di lokal. Jangan generate/dubbing ulang VO. Gunakan file VO lokal.\n\n${result.voiceover || ''}`, 'Gabungan')} className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-border bg-[#141b29] px-2.5 py-2 text-xs text-[#dbe5f5] hover:bg-[#1a2335] sm:w-auto"><Copy size={13} /> Copy Semua</button>
                     </div>
-                    <pre className="max-h-[560px] overflow-auto whitespace-pre-wrap rounded-lg border border-border bg-[#0b111b] p-4 text-sm leading-6 text-[#f2ead8]">{result.voiceover || '(Voice over tidak tersedia pada hasil ini.)'}</pre>
+                    <pre className="max-h-[560px] overflow-auto whitespace-pre-wrap rounded-lg border border-border bg-[#0b111b] p-4 text-sm leading-6 text-[#dce5f2]">{`# Claude Code Instructions\n\n${result.instructions}\n\n---\n\n# Voice Over Text (untuk dibaca/sinkronisasi)\n> Catatan: Voice over sudah ada di lokal. Jangan generate/dubbing ulang VO. Gunakan file VO lokal.\n\n${result.voiceover || '(Voice over tidak tersedia pada hasil ini.)'}`}</pre>
                   </div>
                 )}
                 {tab === 'instructions' && (
@@ -604,6 +605,15 @@ function GeneratorInner() {
                       <button onClick={() => copyText(result.instructions, 'Instructions')} className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-border bg-[#141b29] px-2.5 py-2 text-xs text-[#dbe5f5] hover:bg-[#1a2335] sm:w-auto"><Copy size={13} /> Copy</button>
                     </div>
                     <pre className="max-h-[560px] overflow-auto whitespace-pre-wrap rounded-lg border border-border bg-[#0b111b] p-4 text-sm leading-6 text-[#dce5f2]">{result.instructions}</pre>
+                  </div>
+                )}
+                {tab === 'voiceover' && (
+                  <div>
+                    <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="text-xs text-muted">Teks voice over (untuk dibaca AI/sinkronisasi). Target 990-1000 karakter. {result.voiceover ? <span className={result.voiceover.length >= 990 && result.voiceover.length <= 1000 ? 'text-[#8ae7bf]' : 'text-[#ffcf99]'}>({result.voiceover.length}/1000 karakter)</span> : null}</div>
+                      <button onClick={() => copyText(result.voiceover, 'Voice over')} className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-border bg-[#141b29] px-2.5 py-2 text-xs text-[#dbe5f5] hover:bg-[#1a2335] sm:w-auto"><Copy size={13} /> Copy</button>
+                    </div>
+                    <pre className="max-h-[560px] overflow-auto whitespace-pre-wrap rounded-lg border border-border bg-[#0b111b] p-4 text-sm leading-6 text-[#f2ead8]">{result.voiceover || '(Voice over tidak tersedia pada hasil ini.)'}</pre>
                   </div>
                 )}
               </div>
