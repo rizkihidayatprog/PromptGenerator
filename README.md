@@ -1,24 +1,28 @@
-# PromptGenerator
+# PromptGenerator (Animation Prompt Generator)
 
-Animation Prompt Generator (Next.js) untuk membuat:
-- Voice Over natural (siap paste ke ElevenLabs)
-- Claude Code Instructions
+Web app Next.js untuk generate **Claude Code Instructions + Voice Over (ElevenLabs)** berbasis **lemo-opuscar film styles** (https://github.com/lemomo-ai/lemo-opuscar).
 
 ## Fitur
-- Pilih animation skill (dari katalog skill)
-- Input cukup judul (topik & alur bisa auto-generate)
-- Durasi minimal 60 detik (support custom)
-- History lokal / Firebase (opsional)
+- Pilih film style lemo-opuscar (99 style, dari katalog style)
+- Isi form singkat (bisa judul saja, ide/alur bisa auto-generate)
+- Generate output: **Voice Over (ElevenLabs)** + **Claude Code Instructions**
+- BYOK (API key user): OpenAI / Gemini / Anthropic / compatible (key tidak disimpan server)
+- History lokal + sinkron Firestore (fallback lokal jika Firestore tidak tersedia)
+- Export/copy hasil
 
-## Menjalankan lokal
-
+## Jalankan Lokal
 ```bash
 npm install
 npm run dev
 ```
+Buka http://localhost:3000
 
-Buka `http://localhost:3000`.
+## Deploy (Netlify)
+Project ini sudah disiapkan untuk Netlify (Next.js plugin).
+- Build command: `npm run build`
+- Publish: `.next` (ditangani plugin)
+- Config: `netlify.toml`
 
 ## Catatan
-- API key AI dimasukkan oleh user di Settings (tidak disimpan di server).
-- Jangan commit file `.env*` / secret key.
+- Style source: https://github.com/lemomo-ai/lemo-opuscar (STYLE.md per style)
+- Beberapa style butuh image generator saat produksi.

@@ -9,7 +9,7 @@ const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin']
 
 export const metadata: Metadata = {
   title: 'Animation Prompt Generator',
-  description: 'Generate structured animation prompts for Claude animation skills. No database, no login, use your own AI API key.',
+  description: 'Generate structured animation prompts for lemo-opuscar film styles. No database, no login, use your own AI API key.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

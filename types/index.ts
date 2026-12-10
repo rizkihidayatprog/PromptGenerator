@@ -1,8 +1,9 @@
-﻿export type SkillCategory = 'quick-spec' | 'explainer';
+﻿export type SkillCategory = string;
 
 export interface SkillConfig {
   id: string;
   name: string;
+  zhName?: string;
   description: string;
   category: SkillCategory;
   categoryLabel: string;
@@ -17,6 +18,8 @@ export interface SkillConfig {
   repoPath: string;
   aliasOf?: string;
   promptHints: string;
+  demo?: string;
+  needsImage?: boolean;
 }
 
 export type ProviderId = 'openai' | 'anthropic' | 'gemini' | 'compatible';

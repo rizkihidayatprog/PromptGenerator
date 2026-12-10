@@ -29,20 +29,20 @@ export default function DashboardPage() {
             </div>
             <h1 className="text-3xl font-semibold tracking-tight text-white md:text-4xl">Animation Prompt Generator</h1>
             <p className="mt-3 text-sm leading-6 text-[#b7c3d8] md:text-base">
-              Ubah topik atau ide cerita menjadi <span className="text-white">animation prompt</span>, <span className="text-white">JSON specification</span>, dan <span className="text-white">Claude Code instructions</span> berdasarkan skill animasi dari repo GitHub.
+              Ubah topik atau ide cerita menjadi <span className="text-white">Voice Over (ElevenLabs)</span> dan <span className="text-white">Claude Code instructions</span> berdasarkan film style dari <span className="text-white">lemo-opuscar</span>.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <Link href="/generator" className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-white hover:bg-accent-hover">
                 <Wand2 size={16} /> Mulai Generate
               </Link>
               <Link href="/skills" className="inline-flex items-center gap-2 rounded-lg border border-border bg-[#141b29] px-4 py-2.5 text-sm font-medium text-[#d9e3f3] hover:bg-[#1a2335]">
-                <Library size={16} /> Lihat Skill Library
+                <Library size={16} /> Lihat Style Library
               </Link>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-2 md:w-[320px]">
             <div className="rounded-xl border border-border bg-[#121a27]/70 p-4">
-              <div className="text-xs text-muted">Skills</div>
+              <div className="text-xs text-muted">Styles</div>
               <div className="mt-1 text-2xl font-semibold text-white">10</div>
             </div>
             <div className="rounded-xl border border-border bg-[#121a27]/70 p-4">
@@ -78,7 +78,7 @@ export default function DashboardPage() {
         <div className="rounded-xl border border-border bg-panel p-5">
           <div className="mb-3 inline-flex rounded-lg bg-[#18243a] p-2 text-[#9ec0ff]"><FileJson size={18} /></div>
           <h3 className="font-medium text-white">Prompt + JSON + Instructions</h3>
-          <p className="mt-1 text-sm text-muted">Output siap pakai untuk workflow Claude Code / Remotion, termasuk validasi JSON untuk skill yang mendukung.</p>
+          <p className="mt-1 text-sm text-muted">Output siap pakai untuk workflow Claude Code dengan style lemo-opuscar, termasuk voice over natural untuk ElevenLabs.</p>
         </div>
         <div className="rounded-xl border border-border bg-panel p-5">
           <div className="mb-3 inline-flex rounded-lg bg-[#18243a] p-2 text-[#9ec0ff]"><Shield size={18} /></div>
@@ -94,7 +94,7 @@ export default function DashboardPage() {
 
       <section>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-white">Skill Populer / Tersedia</h2>
+          <h2 className="text-lg font-semibold text-white">Style Populer / Tersedia</h2>
           <Link href="/skills" className="text-sm text-[#8cbcff] hover:underline">Lihat semua</Link>
         </div>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

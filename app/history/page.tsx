@@ -54,7 +54,7 @@ export default function HistoryPage() {
   };
 
   const exportItem = (item: HistoryItem) => {
-    const md = `# ${item.title}\n\n- Skill: ${item.skillName}\n- Created: ${item.createdAt}\n\n## Voice Over (ElevenLabs)\n\n${item.voiceover || '_Tidak tersedia._'}\n\n## Claude Code Instructions\n\n${item.instructions}\n`;
+    const md = `# ${item.title}\n\n- Style: ${item.skillName}\n- Created: ${item.createdAt}\n\n## Voice Over (ElevenLabs)\n\n${item.voiceover || '_Tidak tersedia._'}\n\n## Claude Code Instructions\n\n${item.instructions}\n`;
     downloadBlob(`${safeFilename(item.title)}.md`, md, 'text/markdown;charset=utf-8');
   };
 
@@ -68,7 +68,7 @@ export default function HistoryPage() {
         <div className="flex flex-col gap-2 sm:flex-row">
           <div className="relative">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari judul/skill..." className="w-full rounded-lg border border-border bg-[#0f1624] py-2.5 pl-9 pr-3 text-sm text-white outline-none placeholder:text-[#6f7a8d] focus:border-[#4f7fce] sm:w-[260px]" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari judul/style..." className="w-full rounded-lg border border-border bg-[#0f1624] py-2.5 pl-9 pr-3 text-sm text-white outline-none placeholder:text-[#6f7a8d] focus:border-[#4f7fce] sm:w-[260px]" />
           </div>
           <button onClick={onClear} className="rounded-lg border border-[#5a2a2a] bg-[#1d1212] px-4 py-2.5 text-sm text-[#ffcbcb] hover:bg-[#2a1616]">Hapus Semua</button>
         </div>

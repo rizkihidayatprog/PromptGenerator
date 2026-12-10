@@ -187,7 +187,7 @@ function GeneratorInner() {
     if (!apiKey.trim()) return 'API key belum diisi. Buka Settings untuk memasukkan API key.';
     if (!settings.model.trim()) return 'Model belum dipilih. Buka Settings untuk memilih model.';
     if (!form.title.trim()) return 'Judul animasi wajib diisi.';
-    if (!form.skillId) return 'Pilih animation skill.';
+    if (!form.skillId) return 'Pilih style.';
     return null;
   };
 
@@ -404,7 +404,8 @@ function GeneratorInner() {
                 <div className="rounded-lg border border-[#2a3a55] bg-[#101827] p-3 text-xs">
                   <div className="flex items-center gap-2 font-medium text-[#cfe2ff]"><Info size={14} /> {skill.name}</div>
                   <p className="mt-1 text-muted">{skill.description}</p>
-                  <div className="mt-1 text-[#f0d38a]">{skill.supportsJson ? 'Output: prompt + JSON spec + instruksi + voice over.' : 'Output: prompt + instruksi + voice over (tanpa JSON spec tunggal).'}</div>
+                  <div className="mt-1 text-[#8fd4b5]">Output: Claude Code instructions + voice over (lemo-opuscar style).</div>
+              {skill.needsImage && <div className="mt-1 text-[#ffcf99]">Style ini butuh image generator saat produksi.</div>}
                 </div>
               </div>
 
@@ -599,7 +600,7 @@ function GeneratorInner() {
                 {tab === 'instructions' && (
                   <div>
                     <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="text-xs text-muted">Instruksi Claude Code untuk skill {result.skillName}</div>
+                      <div className="text-xs text-muted">Instruksi Claude Code untuk style {result.skillName}</div>
                       <button onClick={() => copyText(result.instructions, 'Instructions')} className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-border bg-[#141b29] px-2.5 py-2 text-xs text-[#dbe5f5] hover:bg-[#1a2335] sm:w-auto"><Copy size={13} /> Copy</button>
                     </div>
                     <pre className="max-h-[560px] overflow-auto whitespace-pre-wrap rounded-lg border border-border bg-[#0b111b] p-4 text-sm leading-6 text-[#dce5f2]">{result.instructions}</pre>

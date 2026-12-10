@@ -36,7 +36,7 @@ Return ONLY valid JSON with this exact shape:
 }
 Rules:
 - Match the selected language.
-- Make it practical for the selected animation skill.
+- Make it practical for the selected lemo-opuscar film style.
 - No markdown, no extra keys.`;
 
     const user = `Title: ${body.title}

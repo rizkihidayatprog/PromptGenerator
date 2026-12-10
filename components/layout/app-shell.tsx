@@ -12,7 +12,7 @@ import { useApp } from '@/components/providers';
 const nav = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/generator', label: 'Animation Generator', icon: Wand2 },
-  { href: '/skills', label: 'Skill Library', icon: Library },
+  { href: '/skills', label: 'Style Library', icon: Library },
   { href: '/history', label: 'Prompt History', icon: History },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];
