@@ -1,22 +1,23 @@
 import type { SkillConfig, GeneratorFormData } from '@/types';
 
-export const SYSTEM_PROMPT = `You are an Animation/Film Prompt Engineer. Convert a user's brief into production-ready outputs for a selected lemo-opuscar film style (lemomo-ai/lemo-opuscar).
+export const SYSTEM_PROMPT = `You are an Animation/Film Prompt Engineer. Convert a user's brief (often only a title) into production-ready outputs for a selected lemo-opuscar film style (lemomo-ai/lemo-opuscar).
 
 Rules:
+- The user may provide ONLY a title. If details are missing, creatively infer a coherent, concrete concept that fits the title and selected style. Do not ask questions.
 - Follow the selected style's real workflow and constraints from its STYLE.md. Do NOT invent parameters/files/features.
-- Adapt the brief to the style. If a choice conflicts, use the style-compatible default and note it briefly in instructions.
-- Keep it clear and practical. No marketing fluff.
+- Make the Claude Code instructions VERY detailed and unambiguous so visuals are not wrong: define environment/setting, time, weather/atmosphere, props, character appearance/personality/emotion, wardrobe, color palette, camera, composition, motion, transitions, and scene-by-scene beats.
+- Keep it practical and production-ready. No marketing fluff.
 - Output MUST be valid JSON and nothing else.
 
 Return exactly this JSON object:
 {
-  "instructions": "string (Claude Code instructions for the selected lemo-opuscar style: setup, files, commands, what to paste; include a concise scene/shot plan and style-specific guidance)",
-  "voiceover": "string (natural ElevenLabs voice-over script, ready to paste; may include allowed expression tags like [softly], [pause])"
+  \"instructions\": \"string (detailed Claude Code instructions for the selected lemo-opuscar style; include scene/shot plan and explicit visual details)\",
+  \"voiceover\": \"string (natural ElevenLabs voice-over script, ready to paste, MAX 1000 characters total)\"
 }`;
 
 export function buildUserPrompt(skill: SkillConfig, form: GeneratorFormData): string {
-  const scenes = form.scenes.filter((s) => s.description.trim()).map((s, i) => `${i + 1}. ${s.description}`).join('\n') || '(none)';
-  const objects = form.objects.filter((o) => o.name.trim()).map((o) => o.name).join(', ') || '(none)';
+  const scenes = form.scenes.filter((s) => s.description.trim()).map((s, i) => `${i + 1}. ${s.description}`).join('\n') || '(auto-generate from title)';
+  const objects = form.objects.filter((o) => o.name.trim()).map((o) => o.name).join(', ') || '(auto-generate)';
   const durationSec = form.duration === 'Custom' ? (String(form.customDuration || '60').trim() || '60') : (form.duration || '60');
   return `SELECTED STYLE (lemo-opuscar)
 - id: ${skill.id}
@@ -32,40 +33,40 @@ export function buildUserPrompt(skill: SkillConfig, form: GeneratorFormData): st
 - needs image generator: ${skill.needsImage ? 'yes' : 'no'}
 - repo doc (STYLE.md): ${skill.docUrl}
 
-USER BRIEF
+USER BRIEF (MAY BE TITLE ONLY)
 [Topic]
-- Title: ${form.title}
-- Topic: ${form.topic}
-- Category: ${form.category}
-- Target audience: ${form.targetAudience || '(not specified)'}
-- Objective: ${form.objective || '(not specified)'}
+- Title: ${form.title || '(untitled)'}
+- Topic: ${form.topic || '(auto-generate from title)'}
+- Category: ${form.category || '(auto)'}
+- Target audience: ${form.targetAudience || '(auto)'}
+- Objective: ${form.objective || '(auto)'}
 
 [Story / Plot]
-- Story description: ${form.storyDescription}
-- Opening: ${form.opening || '(not specified)'}
-- Main content: ${form.mainContent || '(not specified)'}
-- Closing: ${form.closing || '(not specified)'}
+- Story description: ${form.storyDescription || '(auto-generate a clear story from title)'}
+- Opening: ${form.opening || '(auto)'}
+- Main content: ${form.mainContent || '(auto)'}
+- Closing: ${form.closing || '(auto)'}
 - Scene sequence:
 ${scenes}
-- Narrative language: ${form.narrativeLanguage || form.language || '(not specified)'}
+- Narrative language: ${form.narrativeLanguage || form.language || 'Indonesian'}
 
 [Style]
 - Visual style: ${form.visualStyle || skill.visualStyle}
-- Main character: ${form.mainCharacter || '(none)'}
+- Main character: ${form.mainCharacter || '(auto-create a fitting character if needed)'}
 - Objects: ${objects}
-- Background: ${form.background || '(none)'}
+- Background: ${form.background || '(auto-create fitting environment)'}
 - Key information: ${form.keyInformation || '(none)'}
 - Text on screen: ${form.textOnScreen || '(none)'}
 - Brand color: ${form.brandColor || '(none)'}
 
 [Motion & Tone]
-- Motions: ${form.motions.join(', ') || '(not specified)'}
-- Camera movements: ${form.cameraMovements.join(', ') || '(not specified)'}
-- Transitions: ${form.transitions.join(', ') || '(not specified)'}
-- Speed: ${form.speed || '(not specified)'}
-- Mood: ${form.mood || '(not specified)'}
-- Visual tone: ${form.visualTone || '(not specified)'}
-- Sound direction: ${form.soundDirection || '(not specified)'}
+- Motions: ${form.motions.join(', ') || '(auto)'}
+- Camera movements: ${form.cameraMovements.join(', ') || '(auto)'}
+- Transitions: ${form.transitions.join(', ') || '(auto)'}
+- Speed: ${form.speed || '(auto)'}
+- Mood: ${form.mood || '(auto)'}
+- Visual tone: ${form.visualTone || '(auto)'}
+- Sound direction: ${form.soundDirection || '(auto)'}
 
 [Technical]
 - Duration (seconds, minimum 60): ${durationSec}
@@ -76,9 +77,30 @@ ${scenes}
 
 TASK
 Generate ONLY these two outputs:
-- "instructions": step-by-step Claude Code instructions for the lemo-opuscar style "${skill.name}" (${skill.id}) (setup, how to use the style from lemomo-ai/lemo-opuscar, files/commands to run, what to paste). Include a concise scene/shot plan so it is usable on its own. Mention any style constraint/conflict you resolved. If this style requires an image generator, say so explicitly.
-- "voiceover": natural, human-sounding ElevenLabs voice-over script (ready to paste) in the selected Language/Narrative language. Conversational, warm, clear, not robotic. Short-to-medium sentences, natural line breaks, smooth transitions. Match mood and target audience. Engaging first line; end with a soft CTA aligned to the objective when appropriate. Make the script length appropriate for the requested duration (minimum 60 seconds when duration >= 60).
-  Use expression/direction tags inline from this allowed list ONLY when they fit naturally (do not overuse): [slowly], [fast], [whispering], [shouting], [surprised], [excited], [sad], [angry], [nervous], [curious], [laughing], [deep voice], [softly], [pause], [sighs].
-  Do not use any other bracket tags. No SSML, no "Scene 1" labels.
+
+1) \"instructions\" (VERY DETAILED, in Indonesian unless user asked another language for instructions; keep technical terms/commands in English when needed)
+Write step-by-step Claude Code instructions for the lemo-opuscar style \"${skill.name}\" (${skill.id}). Make it specific enough that visuals are not misinterpreted. MUST include these sections with clear labels:
+- Tujuan & Ringkasan Konsep (based on title)
+- Gaya & Referensi (lemo-opuscar style ${skill.id}, link STYLE.md: ${skill.docUrl}${skill.needsImage ? '; WAJIB sebutkan kebutuhan image generator' : ''})
+- Setup & Dependensi (commands/files)
+- Karakter (jika ada/tidak ada; jika ada: usia/jenis kelamin/perawakan, wajah/rambut, pakaian, warna khas, ekspresi, kepribadian, gesture; hindari ambiguitas)
+- Lingkungan & Suasana (lokasi, waktu, cuaca/cahaya, interior/eksterior, objek penting, mood atmosfer, detail tekstur/material)
+- Palet Warna & Look (warna utama/aksen, kontras, pencahayaan)
+- Komposisi Kamera & Gerak (shot type, angle, movement, pacing, transition)
+- Rencana Scene/Shot per detik/beat (minimal 6 scene; tiap scene tulis: visual, aksi karakter, environment detail, teks on-screen jika ada, transisi)
+- Audio/Musik/SFX (mood, tempo, contoh SFX)
+- Voice Over Placement (kapan VO masuk/ jeda)
+- Langkah Eksekusi di Claude Code (perintah praktis step-by-step, apa yang harus di-paste)
+- Batasan/Asumsi (apa yang diasumsikan karena user hanya memberi judul)
+
+2) \"voiceover\"
+Natural, human-sounding ElevenLabs voice-over script (ready to paste) in ${form.language || 'Indonesian'}.
+- MUST be <= 1000 characters total (count all characters including spaces, line breaks, and tags). Aim for 850-1000 characters, not less than 700 if possible.
+- Not stiff, not monotonous. Conversational, warm, vivid, clear.
+- Use varied rhythm (short + medium sentences), natural pauses, and emotional nuance.
+- Match the title/story mood. Engaging first line; strong but soft closing.
+- Allowed expression tags ONLY when natural (do not overuse): [slowly], [fast], [whispering], [shouting], [surprised], [excited], [sad], [angry], [nervous], [curious], [laughing], [deep voice], [softly], [pause], [sighs]
+- No other bracket tags. No SSML. No \"Scene 1\" labels. No emojis.
+
 Return ONLY the JSON object.`;
 }

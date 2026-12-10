@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
   // topic/storyDescription may be auto-filled on client; provide safe fallback
   if (!form.topic || !String(form.topic).trim()) form.topic = form.title;
   if (!form.storyDescription || !String(form.storyDescription).trim()) {
-    form.storyDescription = `Buat alur cerita animasi yang lengkap dan kompleks berdasarkan judul "${form.title}" dan topik "${form.topic}".`;
+    form.storyDescription = `Auto-generate a clear, detailed story concept from the title "${form.title}" only.`;
   }
 
   const userPrompt = buildUserPrompt(skill, form);
@@ -62,8 +62,8 @@ export async function POST(req: NextRequest) {
       system: SYSTEM_PROMPT,
       user: userPrompt,
       jsonMode: true,
-      temperature: 0.5,
-      maxTokens: 3200,
+      temperature: 0.65,
+      maxTokens: 3600,
       timeoutMs: 120000,
     });
   } catch (e: unknown) {
@@ -105,6 +105,34 @@ export async function POST(req: NextRequest) {
   } catch (e: unknown) {
     const msg = e instanceof Error ? e.message : 'Format output AI tidak sesuai.';
     return bad(msg, 422);
+  }
+
+  // Enforce VO length (<= 1000 chars) with one repair attempt
+  if (result.voiceover.length > 1000) {
+    try {
+      const shorten = await callProvider({
+        provider: body.provider,
+        apiKey: body.apiKey,
+        model: body.model,
+        baseUrl: body.baseUrl || undefined,
+        system: 'You shorten voice-over scripts. Return ONLY valid JSON: {"voiceover":"..."} . Keep meaning, tone, and natural flow. Keep total voiceover <= 1000 characters including spaces and tags. Use only allowed tags if present: [slowly], [fast], [whispering], [shouting], [surprised], [excited], [sad], [angry], [nervous], [curious], [laughing], [deep voice], [softly], [pause], [sighs].',
+        user: `Shorten this voiceover to <= 1000 characters total. Do not make it stiff.\n\nTITLE: ${form.title}\n\nVOICEOVER:\n${result.voiceover}`,
+        jsonMode: true,
+        temperature: 0.4,
+        maxTokens: 700,
+        timeoutMs: 60000,
+      });
+      const shortParsed = extractJsonObject(shorten) as Record<string, unknown>;
+      const shortened = typeof shortParsed.voiceover === 'string' ? shortParsed.voiceover.trim() : '';
+      if (shortened) result.voiceover = shortened;
+    } catch {
+      // fallback hard trim at safe boundary
+    }
+    if (result.voiceover.length > 1000) {
+      const cut = result.voiceover.slice(0, 997);
+      const lastSpace = cut.lastIndexOf(' ');
+      result.voiceover = (lastSpace > 700 ? cut.slice(0, lastSpace) : cut).trim() + '...';
+    }
   }
 
   return NextResponse.json({

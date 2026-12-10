@@ -394,7 +394,7 @@ function GeneratorInner() {
                   {SKILLS.map((sk) => <option key={sk.id} value={sk.id}>{sk.name} ({sk.category === 'quick-spec' ? 'Quick Spec' : 'Explainer'})</option>)}
                 </select>
               </Field>
-              <Field label="Bahasa / Narration" required>
+              <Field label="Bahasa Voice Over" required>
                 <select className={inputCls} value={form.language} onChange={(e) => { set('language', e.target.value); set('narrativeLanguage', e.target.value); }}>
                   {LANGUAGES.map((l) => <option key={l} value={l}>{l}</option>)}
                 </select>
@@ -591,7 +591,7 @@ function GeneratorInner() {
                 {tab === 'voiceover' && (
                   <div>
                     <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="text-xs text-muted">Script voice over natural untuk ElevenLabs (siap paste, min. 60 detik). Bisa pakai tag ekspresi: [softly] [pause] [excited] [whispering] dll.</div>
+                      <div className="text-xs text-muted">Script voice over natural untuk ElevenLabs (siap paste, maksimal 1000 karakter). Boleh ada tag ekspresi seperti [softly] [pause] [excited]. {result.voiceover ? <span className="text-[#9fd0ff]">({result.voiceover.length}/1000 karakter)</span> : null}</div>
                       <button onClick={() => copyText(result.voiceover, 'Voice over')} className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-border bg-[#141b29] px-2.5 py-2 text-xs text-[#dbe5f5] hover:bg-[#1a2335] sm:w-auto"><Copy size={13} /> Copy</button>
                     </div>
                     <pre className="max-h-[560px] overflow-auto whitespace-pre-wrap rounded-lg border border-border bg-[#0b111b] p-4 text-sm leading-6 text-[#f2ead8]">{result.voiceover || '(Voice over tidak tersedia pada hasil ini.)'}</pre>
@@ -600,7 +600,7 @@ function GeneratorInner() {
                 {tab === 'instructions' && (
                   <div>
                     <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="text-xs text-muted">Instruksi Claude Code untuk style {result.skillName}</div>
+                      <div className="text-xs text-muted">Instruksi Claude Code detail (karakter, environment, suasana, scene) untuk style {result.skillName}</div>
                       <button onClick={() => copyText(result.instructions, 'Instructions')} className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-border bg-[#141b29] px-2.5 py-2 text-xs text-[#dbe5f5] hover:bg-[#1a2335] sm:w-auto"><Copy size={13} /> Copy</button>
                     </div>
                     <pre className="max-h-[560px] overflow-auto whitespace-pre-wrap rounded-lg border border-border bg-[#0b111b] p-4 text-sm leading-6 text-[#dce5f2]">{result.instructions}</pre>
