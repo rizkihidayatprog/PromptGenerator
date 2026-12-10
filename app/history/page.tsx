@@ -120,7 +120,7 @@ export default function HistoryPage() {
                 <button onClick={() => setSelected(null)} className="rounded-md border border-border bg-[#141b29] p-2 text-muted hover:text-white" aria-label="Tutup"><X size={15} /></button>
               </div>
 
-              <div className="mt-4 flex gap-1 rounded-lg border border-border bg-[#0f1624] p-1">
+              <div className="mt-4 flex flex-col gap-1 rounded-lg border border-border bg-[#0f1624] p-1 sm:flex-row">
                 {([
                   { id: 'voiceover', label: 'Voice Over', icon: FileText },
                   { id: 'instructions', label: 'Instructions', icon: Terminal },
@@ -134,9 +134,9 @@ export default function HistoryPage() {
                 })}
               </div>
 
-              <div className="mt-3 flex justify-end gap-2">
-                {tab === 'voiceover' && selected.voiceover && <button onClick={() => copyText(selected.voiceover || '', 'Voice over')} className="inline-flex items-center gap-1.5 rounded-md border border-border bg-[#141b29] px-2.5 py-1.5 text-xs text-[#dbe5f5] hover:bg-[#1a2335]"><Copy size={13} /> Copy</button>}
-                {tab === 'instructions' && <button onClick={() => copyText(selected.instructions, 'Instructions')} className="inline-flex items-center gap-1.5 rounded-md border border-border bg-[#141b29] px-2.5 py-1.5 text-xs text-[#dbe5f5] hover:bg-[#1a2335]"><Copy size={13} /> Copy</button>}
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:justify-end">
+                {tab === 'voiceover' && selected.voiceover && <button onClick={() => copyText(selected.voiceover || '', 'Voice over')} className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-border bg-[#141b29] px-2.5 py-2 text-xs text-[#dbe5f5] hover:bg-[#1a2335] sm:w-auto"><Copy size={13} /> Copy</button>}
+                {tab === 'instructions' && <button onClick={() => copyText(selected.instructions, 'Instructions')} className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-border bg-[#141b29] px-2.5 py-2 text-xs text-[#dbe5f5] hover:bg-[#1a2335] sm:w-auto"><Copy size={13} /> Copy</button>}
               </div>
 
               <div className="mt-3">

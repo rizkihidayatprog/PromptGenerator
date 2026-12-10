@@ -40,7 +40,7 @@ export default function DashboardPage() {
               </Link>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3 text-sm md:w-[320px]">
+          <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-2 md:w-[320px]">
             <div className="rounded-xl border border-border bg-[#121a27]/70 p-4">
               <div className="text-xs text-muted">Skills</div>
               <div className="mt-1 text-2xl font-semibold text-white">10</div>
@@ -74,7 +74,7 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <section className="grid gap-4 md:grid-cols-3">
+      <section className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
         <div className="rounded-xl border border-border bg-panel p-5">
           <div className="mb-3 inline-flex rounded-lg bg-[#18243a] p-2 text-[#9ec0ff]"><FileJson size={18} /></div>
           <h3 className="font-medium text-white">Prompt + JSON + Instructions</h3>
@@ -114,7 +114,7 @@ export default function DashboardPage() {
       </section>
 
       <section className="rounded-xl border border-border bg-panel p-5">
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-lg font-semibold text-white">Riwayat Terbaru</h2>
           <Link href="/history" className="text-sm text-[#8cbcff] hover:underline">Buka history</Link>
         </div>

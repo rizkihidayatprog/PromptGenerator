@@ -169,7 +169,7 @@ export default function SettingsPage() {
           </label>
 
           <label className="block">
-            <div className="mb-1.5 flex items-center justify-between gap-2">
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
               <span className="block text-sm text-[#d7deea]">Model</span>
               <button type="button" onClick={() => void fetchModels()} disabled={loadingModels || (!localKey.trim() && !apiKey)} className="inline-flex items-center gap-1 rounded-md border border-border bg-[#141b29] px-2 py-1 text-[11px] text-[#cfe2ff] hover:bg-[#1a2335] disabled:opacity-50">
                 {loadingModels ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
@@ -241,7 +241,7 @@ export default function SettingsPage() {
         </div>
 
         <div className="mt-5 flex flex-wrap items-center gap-3">
-          <button onClick={testConnection} disabled={testing} className="inline-flex items-center gap-2 rounded-lg border border-[#2a4f86] bg-[#16233a] px-4 py-2.5 text-sm font-medium text-[#cfe2ff] hover:bg-[#1b2c48] disabled:opacity-60">
+          <button onClick={testConnection} disabled={testing} className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#2a4f86] bg-[#16233a] px-4 py-2.5 text-sm font-medium text-[#cfe2ff] hover:bg-[#1b2c48] disabled:opacity-60 sm:w-auto">
             {testing ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />}
             {testing ? 'Menguji...' : 'Test Connection'}
           </button>
@@ -263,7 +263,7 @@ export default function SettingsPage() {
                 <li>Key hanya dipakai untuk request ke provider yang Anda pilih.</li>
                 <li>Jangan gunakan backend publik tanpa HTTPS dan rate limiting.</li>
               </ul>
-              <label className="mt-3 flex items-center gap-2 text-sm text-[#dbe5f5]">
+              <label className="mt-3 flex items-start gap-2 text-sm text-[#dbe5f5]">
                 <input type="checkbox" checked={rememberKeyForSession} onChange={(e) => { setRememberKeyForSession(e.target.checked); notify(e.target.checked ? 'Key akan diingat selama tab ini terbuka (sessionStorage).' : 'Key sesi dihapus.', 'info'); }} className="h-4 w-4 rounded border-border bg-[#0f1624]" />
                 Ingat API key selama tab browser ini terbuka (sessionStorage, bukan permanen)
               </label>
@@ -276,14 +276,14 @@ export default function SettingsPage() {
         <h2 className="text-base font-semibold text-white">Preferensi Lokal</h2>
         <p className="mt-1 text-sm text-muted">Riwayat disimpan ke Firebase Firestore (project: generator-2c000) dengan fallback localStorage. API key tidak pernah disimpan.</p>
         <div className="mt-4 space-y-4">
-          <label className="flex items-center justify-between gap-4 rounded-lg border border-border bg-[#101726] px-4 py-3">
+          <label className="flex items-start justify-between gap-4 rounded-lg border border-border bg-[#101726] px-4 py-3">
             <div>
               <div className="text-sm text-white">Simpan Prompt History (Firebase + fallback lokal)</div>
               <div className="text-xs text-muted">Menyimpan hasil generate ke Firestore dan cadangan lokal browser. API key tidak ikut disimpan.</div>
             </div>
             <input type="checkbox" checked={historyOn} onChange={(e) => toggleHistory(e.target.checked)} className="h-4 w-4 rounded border-border bg-[#0f1624]" />
           </label>
-          <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-[#101726] px-4 py-3">
+          <div className="flex flex-col gap-3 rounded-lg border border-border bg-[#101726] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <div className="text-sm text-white">Hapus semua riwayat</div>
               <div className="text-xs text-muted">Menghapus riwayat dari Firestore dan browser ini.</div>
