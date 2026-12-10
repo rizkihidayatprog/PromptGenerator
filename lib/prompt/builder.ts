@@ -79,7 +79,7 @@ TASK
 Generate ONLY these two outputs:
 
 1) \"instructions\" (VERY DETAILED, in Indonesian unless user asked another language for instructions; keep technical terms/commands in English when needed)
-Write step-by-step Claude Code instructions for the lemo-opuscar style \"${skill.name}\" (${skill.id}). Make it specific enough that visuals are not misinterpreted. Also assume the user ALREADY HAS a local voice-over file (do not instruct to generate voice-over again; only instruct to use/sync the local VO file). MUST include these sections with clear labels:
+Write step-by-step Claude Code instructions for the lemo-opuscar style \"${skill.name}\" (${skill.id}). Make it specific enough that visuals are not misinterpreted. Also assume the user ALREADY HAS a local voice-over file. The instruction should be simple for audio: cukup baca VO lokal lalu sinkronkan visual video dengan VO. Do NOT instruct to generate/dub voice-over again. MUST include these sections with clear labels:
 - Tujuan & Ringkasan Konsep (based on title)
 - Gaya & Referensi (lemo-opuscar style ${skill.id}, link STYLE.md: ${skill.docUrl}${skill.needsImage ? '; WAJIB sebutkan kebutuhan image generator' : ''})
 - Setup & Dependensi (commands/files)
@@ -89,8 +89,7 @@ Write step-by-step Claude Code instructions for the lemo-opuscar style \"${skill
 - Komposisi Kamera & Gerak (shot type, angle, movement, pacing, transition)
 - Rencana Scene/Shot per detik/beat (minimal 6 scene; tiap scene tulis: visual, aksi karakter, environment detail, teks on-screen jika ada, transisi)
 - Audio/Musik/SFX (mood, tempo, contoh SFX)
-- Voice Over Placement (kapan VO masuk/ jeda)
-- Status Voice Over Lokal (WAJIB tulis eksplisit: "Voice over sudah ada di lokal. Jangan generate/dubbing ulang VO. Gunakan file VO lokal yang sudah tersedia." Sertakan placeholder nama file/path lokal yang jelas, contoh: ./audio/vo.mp3, dan instruksi sinkronisasi durasi/scene dengan VO lokal)
+- Sinkronisasi VO Lokal (WAJIB tulis eksplisit: "Voice over sudah ada di lokal. Cukup baca file VO lokal, lalu sinkronkan visual video dengan VO." Jelaskan: jangan generate/dubbing ulang VO; gunakan file VO lokal (contoh path: ./audio/vo.mp3); sesuaikan timing scene, gerakan, transisi, dan on-screen text mengikuti durasi/beat VO)
 - Langkah Eksekusi di Claude Code (perintah praktis step-by-step, apa yang harus di-paste)
 - Batasan/Asumsi (apa yang diasumsikan karena user hanya memberi judul)
 
