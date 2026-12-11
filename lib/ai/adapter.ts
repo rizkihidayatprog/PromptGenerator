@@ -79,16 +79,23 @@ async function callAnthropic(input: ProviderCallInput): Promise<string> {
   const url = anthropicMessagesUrl(input.baseUrl);
   const controller = new AbortController();
   const t = setTimeout(() => controller.abort(), input.timeoutMs ?? 90000);
-  let res: Response;
-  try {
-    res = await fetch(url, {
+  const makeHeaders = (authMode: 'x-api-key' | 'bearer') => {
+    const h: Record<string, string> = {
+      'Content-Type': 'application/json',
+      'anthropic-version': '2023-06-01',
+    };
+    if (authMode === 'bearer') h['Authorization'] = `Bearer ${input.apiKey}`;
+    else h['x-api-key'] = input.apiKey;
+    // Some gateways accept either; include both on primary attempt.
+    if (authMode === 'x-api-key') h['Authorization'] = `Bearer ${input.apiKey}`;
+    return h;
+  };
+
+  const doReq = async (authMode: 'x-api-key' | 'bearer') => {
+    return await fetch(url, {
       method: 'POST',
       signal: controller.signal,
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': input.apiKey,
-        'anthropic-version': '2023-06-01',
-      },
+      headers: makeHeaders(authMode),
       body: JSON.stringify({
         model: input.model,
         max_tokens: input.maxTokens ?? 2200,
@@ -97,12 +104,32 @@ async function callAnthropic(input: ProviderCallInput): Promise<string> {
         messages: [{ role: 'user', content: input.user }],
       }),
     });
+  };
+
+  let res: Response;
+  let data: any = {};
+  try {
+    res = await doReq('x-api-key');
+    data = await res.json().catch(() => ({}));
+    // Fallback for gateways that only accept Bearer auth format
+    if (!res.ok && (res.status === 401 || res.status === 403)) {
+      const msg0 = String((data as any)?.error?.message || (data as any)?.message || '');
+      if (/auth|key|unauthor|forbidden|token/i.test(msg0) || msg0) {
+        const res2 = await doReq('bearer');
+        const data2 = await res2.json().catch(() => ({}));
+        if (res2.ok) { res = res2; data = data2; }
+        else {
+          // keep original error unless second gives more detail
+          if ((data2 as any)?.error || (data2 as any)?.message) { res = res2; data = data2; }
+        }
+      }
+    }
   } finally { clearTimeout(t); }
-  const data = await res.json().catch(() => ({}));
+
   if (!res.ok) {
     const msg = (data as any)?.error?.message || (data as any)?.message || (data as any)?.error?.type || `Anthropic error (${res.status})`;
     if (res.status === 401 || res.status === 403) {
-      throw new Error(`API key/token tidak valid atau ditolak (${res.status}): ${msg}. Pastikan Provider=Anthropic, Base URL benar (contoh gateway: https://gateway.bizkyy.com/anthropic, tanpa /v1), token aktif, dan model didukung.`);
+      throw new Error(`API key/token ditolak (${res.status}) oleh endpoint Anthropic: ${msg}. Cek: 1) token/key benar & aktif, 2) Base URL gateway benar (contoh: https://gateway.bizkyy.com/anthropic, tanpa /v1), 3) model tersedia untuk key ini, 4) saldo/quota gateway cukup. Endpoint: ${url}`);
     }
     throw new Error(`Anthropic API error (${res.status}): ${msg}`);
   }
