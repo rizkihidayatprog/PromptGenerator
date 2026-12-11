@@ -174,9 +174,10 @@ async function callGemini(input: ProviderCallInput): Promise<string> {
 }
 
 export async function callProvider(input: ProviderCallInput): Promise<string> {
+  const cleanKey = ensure(input.apiKey, 'API Key').replace(/^Bearer\s+/i, '').trim();
   const payload: ProviderCallInput = {
     ...input,
-    apiKey: ensure(input.apiKey, 'API Key'),
+    apiKey: cleanKey,
     model: ensure(input.model, 'Model'),
     system: input.system,
     user: input.user,
