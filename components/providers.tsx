@@ -1,8 +1,9 @@
-﻿'use client';
+'use client';
 
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import type { AISettings } from '@/types';
 import { defaultSettings, loadPrefs, savePrefs } from '@/lib/storage/local';
+import { loadSavedApiKey, saveApiKey as saveApiKeyToStorage } from '@/lib/storage/apiKey';
 
 type Toast = { id: string; message: string; type?: 'success' | 'error' | 'info' };
 
@@ -11,6 +12,7 @@ interface AppContextValue {
   setSettings: (s: AISettings) => void;
   apiKey: string;
   setApiKey: (k: string) => void;
+  saveApiKey: (k: string) => Promise<{ firebase: boolean }>;
   rememberKeyForSession: boolean;
   setRememberKeyForSession: (v: boolean) => void;
   toasts: Toast[];
@@ -24,19 +26,32 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [apiKey, setApiKeyState] = useState('');
   const [rememberKeyForSession, setRememberKeyForSession] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
-  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     const prefs = loadPrefs();
     setSettingsState(prefs);
-    // Only restore key from sessionStorage if user explicitly opted in previously in this tab session.
+
     const opt = sessionStorage.getItem('apg_remember_key') === 'true';
     setRememberKeyForSession(opt);
     if (opt) {
       const k = sessionStorage.getItem('apg_api_key') || '';
       if (k) setApiKeyState(k);
     }
-    setHydrated(true);
+
+    // Load saved key from Firebase/local fallback (so it can persist across sessions/devices when rules allow)
+    void (async () => {
+      try {
+        const saved = await loadSavedApiKey();
+        if (saved) {
+          setApiKeyState(saved);
+          if (sessionStorage.getItem('apg_remember_key') === 'true') {
+            sessionStorage.setItem('apg_api_key', saved);
+          }
+        }
+      } catch {
+        // ignore
+      }
+    })();
   }, []);
 
   const setSettings = (s: AISettings) => {
@@ -47,6 +62,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const setApiKey = (k: string) => {
     setApiKeyState(k);
     if (rememberKeyForSession) sessionStorage.setItem('apg_api_key', k);
+  };
+
+  const saveApiKey = async (k: string) => {
+    const clean = (k || '').trim();
+    setApiKeyState(clean);
+    if (rememberKeyForSession) {
+      if (clean) sessionStorage.setItem('apg_api_key', clean);
+      else sessionStorage.removeItem('apg_api_key');
+    }
+    return await saveApiKeyToStorage(clean);
   };
 
   const setRemember = (v: boolean) => {
@@ -65,12 +90,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const value = useMemo(() => ({
-    settings, setSettings, apiKey, setApiKey,
+    settings, setSettings, apiKey, setApiKey, saveApiKey,
     rememberKeyForSession, setRememberKeyForSession: setRemember,
     toasts, notify,
   }), [settings, apiKey, rememberKeyForSession, toasts]);
 
-  // avoid hydration mismatch for prefs-dependent UI by rendering children anyway; fields sync after mount
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
 

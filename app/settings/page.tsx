@@ -16,7 +16,7 @@ const PROVIDERS: { id: ProviderId; name: string; defaultBase: string; models: st
 ];
 
 export default function SettingsPage() {
-  const { settings, setSettings, apiKey, setApiKey, rememberKeyForSession, setRememberKeyForSession, notify } = useApp();
+  const { settings, setSettings, apiKey, setApiKey, saveApiKey, rememberKeyForSession, setRememberKeyForSession, notify } = useApp();
   const [showKey, setShowKey] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<{ ok: boolean; message: string } | null>(null);
@@ -38,10 +38,10 @@ export default function SettingsPage() {
   const saveKey = async () => {
     if (!localKey.trim()) { notify('Masukkan API key terlebih dahulu.', 'error'); return; }
     const key = localKey.trim();
-    setApiKey(key);
+    const r = await saveApiKey(key);
     setLocalKey('');
     setTestResult(null);
-    notify('API key disimpan di memori sesi ini. Mengambil model yang tersedia...', 'success');
+    notify(r.firebase ? 'API key disimpan ke Firebase. Mengambil model yang tersedia...' : 'API key disimpan lokal (Firebase belum bisa diakses). Mengambil model yang tersedia...', r.firebase ? 'success' : 'info');
     // auto fetch models for this key
     setLoadingModels(true);
     try {
@@ -62,12 +62,12 @@ export default function SettingsPage() {
     } catch { /* ignore, user can fetch manually */ } finally { setLoadingModels(false); }
   };
 
-  const clearKey = () => {
-    setApiKey('');
+  const clearKey = async () => {
+    await saveApiKey('');
     setLocalKey('');
     sessionStorage.removeItem('apg_api_key');
     setTestResult(null);
-    notify('API key dihapus dari memori.', 'info');
+    notify('API key dihapus (lokal & Firebase).', 'info');
   };
 
   const fetchModels = async (opts?: { silent?: boolean; autoSelect?: boolean }) => {
@@ -117,7 +117,7 @@ export default function SettingsPage() {
       const data = await readJsonSafe(res);
       if (res.ok && data.ok) {
         setTestResult({ ok: true, message: data.message || 'Koneksi berhasil.' });
-        if (localKey.trim()) { setApiKey(localKey.trim()); setLocalKey(''); }
+        if (localKey.trim()) { await saveApiKey(localKey.trim()); setLocalKey(''); }
         notify('Koneksi AI berhasil.', 'success');
       } else {
         setTestResult({ ok: false, message: data.error || 'Koneksi gagal.' });
@@ -209,7 +209,7 @@ export default function SettingsPage() {
                   type={showKey ? 'text' : 'password'}
                   value={localKey}
                   onChange={(e) => setLocalKey(e.target.value)}
-                  placeholder={apiKey ? '•••••••••••••••• (key sudah terset, ketik untuk mengganti)' : 'Masukkan API key Anda'}
+                  placeholder={apiKey ? '******** (key sudah tersimpan, ketik untuk mengganti)' : 'Masukkan API key Anda'}
                   className="w-full rounded-lg border border-border bg-[#0f1624] px-3 py-2.5 pr-10 text-sm text-white outline-none placeholder:text-[#6f7a8d] focus:border-[#4f7fce]"
                   autoComplete="off"
                   spellCheck={false}
@@ -226,7 +226,7 @@ export default function SettingsPage() {
               </button>
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
-              <span className={apiKey ? 'text-[#7ee0b8]' : 'text-[#ffb0b0]'}>{apiKey ? 'Status: API key aktif di memori (sesi ini).' : 'Status: API key belum diisi.'}</span>
+              <span className={apiKey ? 'text-[#7ee0b8]' : 'text-[#ffb0b0]'}>{apiKey ? 'Status: API key tersimpan (otomatis dimuat).' : 'Status: API key belum diisi.'}</span>
             </div>
           </label>
 
@@ -260,13 +260,14 @@ export default function SettingsPage() {
             <div>
               <div className="font-medium text-white">Catatan keamanan</div>
               <ul className="mt-1 list-disc space-y-1 pl-5 text-muted">
-                <li>API key <span className="text-[#dbe5f5]">tidak disimpan ke localStorage</span> secara default dan tidak disimpan di server.</li>
-                <li>Key hanya dipakai untuk request ke provider yang Anda pilih.</li>
-                <li>Jangan gunakan backend publik tanpa HTTPS dan rate limiting.</li>
+                <li>API key <span className="text-[#dbe5f5]">disimpan ke Firebase</span> (collection <code className="text-[#cfe2ff]">app_settings</code>) dan juga disimpan lokal sebagai fallback.</li>
+                <li>API key akan otomatis dimuat saat halaman dibuka (jika Firebase/local tersedia).</li>
+                <li>Key tetap dipakai untuk request ke provider AI yang Anda pilih.</li>
+                <li>Catatan: app ini tanpa login, jadi batasi akses Firebase/rules dan gunakan API key dengan limit.</li>
               </ul>
               <label className="mt-3 flex items-start gap-2 text-sm text-[#dbe5f5]">
-                <input type="checkbox" checked={rememberKeyForSession} onChange={(e) => { setRememberKeyForSession(e.target.checked); notify(e.target.checked ? 'Key akan diingat selama tab ini terbuka (sessionStorage).' : 'Key sesi dihapus.', 'info'); }} className="h-4 w-4 rounded border-border bg-[#0f1624]" />
-                Ingat API key selama tab browser ini terbuka (sessionStorage, bukan permanen)
+                <input type="checkbox" checked={rememberKeyForSession} onChange={(e) => { setRememberKeyForSession(e.target.checked); notify(e.target.checked ? 'Key juga disimpan di sessionStorage tab ini.' : 'SessionStorage key dimatikan (key tersimpan tetap ada di Firebase/lokal).', 'info'); }} className="h-4 w-4 rounded border-border bg-[#0f1624]" />
+                Simpan juga ke sessionStorage tab ini (opsional)
               </label>
             </div>
           </div>
@@ -275,7 +276,7 @@ export default function SettingsPage() {
 
       <section className="rounded-xl border border-border bg-panel p-5">
         <h2 className="text-base font-semibold text-white">Preferensi Lokal</h2>
-        <p className="mt-1 text-sm text-muted">Riwayat disimpan ke Firebase Firestore (project: generator-2c000) dengan fallback localStorage. API key tidak pernah disimpan.</p>
+        <p className="mt-1 text-sm text-muted">Riwayat dan API key disimpan ke Firebase Firestore (project: generator-2c000) dengan fallback localStorage.</p>
         <div className="mt-4 space-y-4">
           <label className="flex items-start justify-between gap-4 rounded-lg border border-border bg-[#101726] px-4 py-3">
             <div>
