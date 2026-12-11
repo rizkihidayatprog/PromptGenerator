@@ -82,7 +82,9 @@ async function callAnthropic(input: ProviderCallInput): Promise<string> {
   const makeHeaders = (authMode: 'x-api-key' | 'bearer') => {
     const h: Record<string, string> = {
       'Content-Type': 'application/json',
+      'Accept': 'application/json',
       'anthropic-version': '2023-06-01',
+      'User-Agent': 'AnimationPromptGenerator/1.0',
     };
     if (authMode === 'bearer') h['Authorization'] = `Bearer ${input.apiKey}`;
     else h['x-api-key'] = input.apiKey;
@@ -128,7 +130,12 @@ async function callAnthropic(input: ProviderCallInput): Promise<string> {
   } finally { clearTimeout(t); }
 
   if (!res.ok) {
-    const msg = (data as any)?.error?.message || (data as any)?.message || (data as any)?.error?.type || (rawText ? rawText.slice(0, 220).replace(/\s+/g, ' ').trim() : '') || `Anthropic error (${res.status})`;
+    const rawSnippet = (rawText || '').slice(0, 260).replace(/\s+/g, ' ').trim();
+    const msg = (data as any)?.error?.message || (data as any)?.message || (data as any)?.error?.type || rawSnippet || `Anthropic error (${res.status})`;
+    const cloudflareBlocked = /just a moment|cloudflare|cf-mitigated|challenge-platform|attention required/i.test(rawText || '') || /just a moment|cloudflare/i.test(msg);
+    if (cloudflareBlocked) {
+      throw new Error(`Request diblokir Cloudflare (${res.status}) saat akses endpoint Anthropic gateway. Ini biasanya bukan salah API key, tapi proteksi anti-bot/WAF gateway memblokir request server. Coba: 1) gunakan Provider "OpenAI-Compatible" jika gateway menyediakan endpoint /v1, 2) minta pemilik gateway whitelist endpoint API / nonaktifkan challenge untuk API, 3) pakai provider resmi (Anthropic/OpenAI/Gemini). Endpoint: ${url}`);
+    }
     if (res.status === 401 || res.status === 403) {
       throw new Error(`API key/token ditolak (${res.status}) oleh endpoint Anthropic: ${msg}. Cek: 1) token/key benar & aktif (jangan pakai "Bearer " di input), 2) Base URL gateway benar (contoh: https://gateway.bizkyy.com/anthropic, tanpa /v1), 3) model tersedia untuk key ini, 4) saldo/quota gateway cukup. Jika gateway ini sebenarnya OpenAI-compatible, ganti Provider ke "OpenAI-Compatible" dan Base URL ke endpoint /v1 yang sesuai. Endpoint: ${url}`);
     }
