@@ -72,14 +72,16 @@ async function listGeminiModels(apiKey: string, baseUrl?: string) {
 async function listAnthropicModels(apiKey: string, baseUrl?: string) {
   const raw = normalizeBaseUrl(baseUrl) || 'https://api.anthropic.com';
   const url = /\/v1$/i.test(raw) ? raw + '/models' : raw + '/v1/models';
+  const headersA = { 'x-api-key': apiKey, 'Authorization': 'Bearer ' + apiKey, 'anthropic-version': '2023-06-01' } as Record<string,string>;
+  const headersB = { 'Authorization': 'Bearer ' + apiKey, 'anthropic-version': '2023-06-01' } as Record<string,string>;
   try {
-    const res = await fetch(url, {
-      headers: {
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
-      },
-    });
-    const data = await res.json().catch(() => ({}));
+    let res = await fetch(url, { headers: headersA });
+    let data = await res.json().catch(() => ({}));
+    if (!res.ok && (res.status === 401 || res.status === 403)) {
+      const res2 = await fetch(url, { headers: headersB });
+      const data2 = await res2.json().catch(() => ({}));
+      if (res2.ok) { res = res2; data = data2; }
+    }
     if (!res.ok) {
       // fall back to static list when endpoint doesn't support listing
       return staticAnthropicModels();
